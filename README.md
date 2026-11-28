@@ -221,31 +221,53 @@ Everything in this repository runs on hardware you own. There is no server to
 stand up: recordings, transcripts, screenshots and the AREC stay in a folder
 on your machine, and your agent reads them from disk.
 
-The fastest way to run it is the CLI with `--local`:
+The fastest way to run it is the CLI with `--local`. Make sure **Node.js 20.19+**
+and **FFmpeg** are on your `PATH` first:
+
+- **macOS:** `brew install ffmpeg`, then grant **Screen Recording** (and **Microphone** if using `--mic`) to your terminal app in **System Settings > Privacy & Security** and restart the terminal.
+- **Windows:** install FFmpeg 7 (for example `winget install Gyan.FFmpeg` with a 7.x build; FFmpeg 9.1 `gdigrab` can reject `-thread_queue_size`).
+- **Linux:** `sudo apt install ffmpeg` (also install `xvfb` if using `--virtual-display` on headless machines).
 
 ```bash
 npm i -g @clipy/cli
 clipy models download english-fast          # on-device speech, one-time download
 clipy speech install                        # the engine that runs it (about 35 MB)
-clipy record --local --max 120              # press Enter or Ctrl-C to stop
+clipy record --local --max 120 --mic        # --mic records your voice; Enter or Ctrl-C stops
 ```
+
+`clipy models download english-fast` prompts `[Y/n]` to download the speech
+engine (`sherpa-onnx-node`, ~35 MB); answering `y` installs it right away so
+`clipy speech install` reports it is already ready (pass `--yes` or set
+`CLIPY_INSTALL_SPEECH_ENGINE=1` to skip the prompt). Microphone capture is
+**off by default** in the CLI, so include `--mic` whenever you want your voice
+transcribed.
 
 The last line prints the path of `recording.arec`. Give that path to your
 agent. `clipy context import demo.mov --local` does the same for a video file,
 and `clipy local status` shows your settings.
 
-To let a model pick spoken moments too ("this button", "it breaks here"), point
-Clipy at a model you run yourself:
+To let a model pick spoken moments too ("this button", "it breaks here"), start
+your local model server (Ollama or LM Studio) with a pulled model first, then
+point Clipy at it:
 
 ```bash
 export CLIPY_MODEL_PROVIDER=ollama          # or: lmstudio, custom
 export CLIPY_MODEL=<model you pulled>
-clipy record --local
+clipy record --local --mic
 ```
 
 Hosted providers work the same way (`openrouter`, `openai`, `gemini`, `groq`)
 with `CLIPY_MODEL_API_KEY`, or save the choice with
 `clipy local setup --model-provider ...`.
+
+**Tested on:** macOS 15.7.2 (`arm64`), Node.js `v24.13.0`, FFmpeg `9.0.2`, `@clipy/cli` `0.21.0`.
+
+**Troubleshooting:**
+
+- **`0 transcript segments` / `the recording has no audio track`:** Pass `--mic` to `clipy record --local`; microphone capture is disabled unless `--mic` is specified.
+- **macOS `ffmpeg did not start recording` or `Selected pixel format (yuv420p) is not supported`:** Ensure Screen Recording (and Microphone for `--mic`) is enabled for your terminal and restart it. A cold macOS AVFoundation start can take 10–20 s while enumerating devices; re-running `clipy record --local` starts faster.
+- **Windows `Option thread_queue_size ... cannot be applied to input url desktop`:** Downgrade from FFmpeg 9.1 to an FFmpeg 7 build.
+- **`Warning: The model provider failed (network); moments come from rules only.` (`ECONNREFUSED`):** Ensure Ollama or LM Studio is running locally and `CLIPY_MODEL` is already pulled.
 
 ### Deployment options
 

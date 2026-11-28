@@ -47,7 +47,8 @@ describe("buildFfmpegArgs", () => {
 
   it("records a macOS screen with avfoundation and no audio", () => {
     const args = buildFfmpegArgs({ ...base, video: { backend: "avfoundation", device: "3" } });
-    expect(args.join(" ")).toContain("-f avfoundation -capture_cursor 1 -capture_mouse_clicks 1 -framerate 30 -i 3:none");
+    expect(args.join(" ")).toContain("-f avfoundation -pixel_format nv12 -capture_cursor 1 -capture_mouse_clicks 1 -framerate 30 -i 3:none");
+    expect(args).not.toContain("-thread_queue_size");
     expect(args).not.toContain("-c:a");
   });
 

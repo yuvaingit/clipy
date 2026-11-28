@@ -29,8 +29,8 @@ import {
 } from "./sources.js";
 import type { CaptureGeometry, CaptureOptions, CaptureResult, CaptureSession, Platform } from "./types.js";
 
-/** How long ffmpeg may take to open its inputs (a macOS permission prompt counts). */
-const START_TIMEOUT_MS = 20_000;
+/** How long ffmpeg may take to open its inputs (macOS AVFoundation cold start + permission prompt count). */
+const START_TIMEOUT_MS = 30_000;
 /** After it starts, how long to watch for an immediate failure. */
 const SETTLE_MS = 600;
 

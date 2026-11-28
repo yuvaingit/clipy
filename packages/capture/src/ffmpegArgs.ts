@@ -76,7 +76,9 @@ function videoInputArgs(v: VideoInput, fps: number): string[] {
     }
     case "avfoundation":
       // The audio half of the device string is filled in by buildFfmpegArgs.
-      return ["-thread_queue_size", "1024", "-f", "avfoundation", "-capture_cursor", "1", "-capture_mouse_clicks", "1", "-framerate", String(fps)];
+      // Single combined device:audio input does not need -thread_queue_size, and
+      // avfoundation screen capture rejects the default yuv420p input pixel format.
+      return ["-f", "avfoundation", "-pixel_format", "nv12", "-capture_cursor", "1", "-capture_mouse_clicks", "1", "-framerate", String(fps)];
     case "ddagrab":
       return ["-thread_queue_size", "1024", "-f", "lavfi", "-i", `ddagrab=output_idx=${v.outputIndex}:framerate=${fps}:draw_mouse=1`];
     case "gdigrab": {
